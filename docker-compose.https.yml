@@ -1,0 +1,27 @@
+# HTTPS на своём домене: Caddy сам получает и продлевает сертификат Let's Encrypt.
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+# Нужно: DNS-запись SITE_DOMAIN указывает на сервер, открыты порты 80 и 443,
+# в .env — DJANGO_SECURE_COOKIES=1, DJANGO_ALLOWED_HOSTS и DJANGO_CSRF_TRUSTED_ORIGINS с этим доменом.
+services:
+  web:
+    # Наружу смотрит только Caddy.
+    ports: !reset []
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?задайте SITE_DOMAIN в .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  caddy_data:
+  caddy_config:

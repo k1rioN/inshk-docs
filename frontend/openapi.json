@@ -1,0 +1,5375 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Инженерная школа API",
+        "version": "0.1.0"
+    },
+    "paths": {
+        "/api/v1/audit/": {
+            "get": {
+                "operationId": "audit_retrieve",
+                "description": "Журнал действий, новые сверху.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "action",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Префикс действия: ids, import, user, api…"
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "pdn",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "description": "Только действия с персональными данными"
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Поиск по описанию, логину, id объекта"
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuditPage"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/csrf/": {
+            "get": {
+                "operationId": "auth_csrf_retrieve",
+                "description": "Выдаёт cookie csrftoken. SPA вызывает это один раз при старте.",
+                "tags": [
+                    "auth"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login/": {
+            "post": {
+                "operationId": "auth_login_create",
+                "tags": [
+                    "auth"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Me"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginError"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout/": {
+            "post": {
+                "operationId": "auth_logout_create",
+                "tags": [
+                    "auth"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/me/": {
+            "get": {
+                "operationId": "auth_me_retrieve",
+                "tags": [
+                    "auth"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Me"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/health/": {
+            "get": {
+                "operationId": "health_retrieve",
+                "tags": [
+                    "system"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/catalog/": {
+            "get": {
+                "operationId": "planner_catalog_sections",
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CatalogSection"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/catalog/{kind}/": {
+            "get": {
+                "operationId": "planner_catalog_list",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "building",
+                                "event",
+                                "master_class",
+                                "room",
+                                "school",
+                                "teacher"
+                            ]
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "planner_catalog_create",
+                "description": "Создать запись. Окна аудитории и классы школы добавляются после создания (PUT).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "building",
+                                "event",
+                                "master_class",
+                                "room",
+                                "school",
+                                "teacher"
+                            ]
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CatalogSave"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CatalogSave"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CatalogSave"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogSaved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/catalog/{kind}/{id}/": {
+            "get": {
+                "operationId": "planner_catalog_item",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "building",
+                                "event",
+                                "master_class",
+                                "room",
+                                "school",
+                                "teacher"
+                            ]
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogItem"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "planner_catalog_update",
+                "description": "inline — полный список строк вложенной таблицы: без id — новые, отсутствующие — удаляются.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "building",
+                                "event",
+                                "master_class",
+                                "room",
+                                "school",
+                                "teacher"
+                            ]
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CatalogSave"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CatalogSave"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CatalogSave"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogSaved"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "planner_catalog_destroy",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "building",
+                                "event",
+                                "master_class",
+                                "room",
+                                "school",
+                                "teacher"
+                            ]
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/catalog/{kind}/new/": {
+            "get": {
+                "operationId": "planner_catalog_new_retrieve",
+                "description": "Пустая форма новой записи.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "building",
+                                "event",
+                                "master_class",
+                                "room",
+                                "school",
+                                "teacher"
+                            ]
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CatalogItem"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/certs/template.{fmt}": {
+            "get": {
+                "operationId": "planner_certs_template._retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "fmt",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "csv",
+                                "xlsx"
+                            ]
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": "Файл шаблона"
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/distribute/": {
+            "post": {
+                "operationId": "planner_distribute_create",
+                "description": "Распределить все принятые заявки.",
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DistributionReport"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/grid/": {
+            "get": {
+                "operationId": "planner_grid_retrieve",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "По умолчанию — ближайший день с окнами аудиторий."
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Grid"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/lessons/{id}/": {
+            "delete": {
+                "operationId": "planner_lessons_destroy",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/lessons/{id}/place/": {
+            "post": {
+                "operationId": "planner_lessons_place_create",
+                "description": "Поставить или перенести занятие. Жёсткие правила нарушить нельзя (errors). На мягкие (warnings) ответ ok=false — повторите с force=true после подтверждения.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Place"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Place"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Place"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CheckResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/lessons/{id}/teacher/": {
+            "post": {
+                "operationId": "planner_lessons_teacher_create",
+                "description": "Сменить преподавателя занятия.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeacherChange"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeacherChange"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeacherChange"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CheckResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/lessons/{id}/toggle-repeat/": {
+            "post": {
+                "operationId": "planner_lessons_toggle_repeat_create",
+                "description": "Разрешить или запретить повтор мастер-класса для этого занятия.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/lessons/{id}/unplace/": {
+            "post": {
+                "operationId": "planner_lessons_unplace_create",
+                "description": "Снять с расписания — вернётся в «ждёт».",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/overview/": {
+            "get": {
+                "operationId": "planner_overview_retrieve",
+                "description": "Сводка для главной: заявки, проблемы, ближайший день.",
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Overview"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/reports/{kind}/": {
+            "get": {
+                "operationId": "planner_reports_retrieve",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Для kind=day; по умолчанию сегодня."
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Для school и teacher."
+                    },
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "day",
+                                "school",
+                                "teacher"
+                            ]
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "school",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "teacher",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Для school и teacher."
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/reports/{kind}/xlsx/": {
+            "get": {
+                "operationId": "planner_reports_xlsx_retrieve",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Для kind=day; по умолчанию сегодня."
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Для school и teacher."
+                    },
+                    {
+                        "in": "path",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "day",
+                                "school",
+                                "teacher"
+                            ]
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "school",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "teacher",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Для school и teacher."
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/request-form/": {
+            "get": {
+                "operationId": "planner_request_form_retrieve",
+                "description": "Справочные данные для формы новой заявки.",
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestFormOptions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/requests/": {
+            "get": {
+                "operationId": "planner_requests_list",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Школа, контактное лицо или номер заявки."
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "accepted",
+                                "all",
+                                "new",
+                                "rejected"
+                            ]
+                        },
+                        "description": "По умолчанию new."
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "planner_requests_create",
+                "description": "Заявка от сотрудника. accept_now=true — сразу принять (школа попадёт в справочник).",
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCreate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/requests/{id}/": {
+            "get": {
+                "operationId": "planner_request_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "planner_requests_partial_update",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedRequestUpdate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedRequestUpdate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedRequestUpdate"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/requests/{id}/accept/": {
+            "post": {
+                "operationId": "planner_requests_accept_create",
+                "description": "Принять. school_id — школа из справочника; пусто — найти по названию или добавить новую.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Accept"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Accept"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Accept"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/requests/{id}/distribute/": {
+            "post": {
+                "operationId": "planner_requests_distribute_create",
+                "description": "Распределить только эту заявку.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/requests/{id}/lessons/": {
+            "post": {
+                "operationId": "planner_requests_lessons_create",
+                "description": "Добавить мастер-класс в заявку.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddLesson"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddLesson"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddLesson"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/requests/{id}/reject/": {
+            "post": {
+                "operationId": "planner_requests_reject_create",
+                "description": "Отклонить: занятия снимаются с расписания.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/settings/": {
+            "get": {
+                "operationId": "planner_settings_retrieve",
+                "tags": [
+                    "planner"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Settings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "planner_settings_update",
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SettingsUpdate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SettingsUpdate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SettingsUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Settings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/planner/windows/": {
+            "post": {
+                "operationId": "planner_windows_create",
+                "description": "Создать (без id), сдвинуть (id + время) или удалить (id + delete) окно аудитории. Занятия, которые перестали помещаться, получают «конфликт».",
+                "tags": [
+                    "planner"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Window"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Window"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Window"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WindowResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/request-form/": {
+            "get": {
+                "operationId": "public_request_form_retrieve",
+                "description": "Мероприятия, мастер-классы, школы и площадки для формы школы.",
+                "tags": [
+                    "public"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestFormOptions"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/requests/": {
+            "post": {
+                "operationId": "public_requests_create",
+                "description": "Заявка от школы. Нужно согласие (consent=true). Отправитель видит заявку по сессии.",
+                "tags": [
+                    "public"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCreate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestSummary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/requests/{id}/": {
+            "get": {
+                "operationId": "public_requests_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "public"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RequestSummary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/documents/": {
+            "get": {
+                "operationId": "registry_documents_retrieve",
+                "description": "Реестр выданных документов.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "event",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Номер документа или ФИО"
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DocumentPage"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "registry_documents_create",
+                "description": "Записать напечатанные документы в реестр. Возвращает присвоенные номера.",
+                "tags": [
+                    "registry"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DocumentIssue"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DocumentIssue"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DocumentIssue"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/IssuedNumber"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/events/": {
+            "get": {
+                "operationId": "registry_events_list",
+                "description": "Мероприятия со счётчиками участников, ID и документов.",
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/EventSummary"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/events/{id}/certs/": {
+            "get": {
+                "operationId": "registry_events_certs_retrieve",
+                "description": "Участники мероприятия в формате таблицы модуля дипломов.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CertsSource"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/identifiers/issue/": {
+            "post": {
+                "operationId": "registry_identifiers_issue_create",
+                "description": "Выдать логин и код ES-XXXXX. Повторный запрос ничего не меняет — ID остаются прежними.",
+                "tags": [
+                    "registry"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Issue"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Issue"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Issue"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IssueResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/identifiers/lookup/": {
+            "post": {
+                "operationId": "registry_identifiers_lookup_create",
+                "description": "Найти ФИО по коду или логину. Только уполномоченный по ПДн; каждый запрос — в журнал с причиной.",
+                "tags": [
+                    "registry"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Lookup"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Lookup"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Lookup"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LookupResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/imports/": {
+            "get": {
+                "operationId": "registry_imports_list",
+                "description": "История загрузок (последние 50).",
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ImportBatch"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "registry_imports_create",
+                "description": "Шаг 1: загрузить .xlsx/.csv и получить предпросмотр. База не меняется.",
+                "tags": [
+                    "registry"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ImportUpload"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportPreview"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/imports/{id}/": {
+            "get": {
+                "operationId": "registry_imports_retrieve",
+                "description": "Предпросмотр: строки сверяются с базой заново.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportPreview"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/imports/{id}/apply/": {
+            "post": {
+                "operationId": "registry_imports_apply_create",
+                "description": "Шаг 2: применить импорт.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportApplied"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/imports/{id}/cancel/": {
+            "post": {
+                "operationId": "registry_imports_cancel_create",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/participants/": {
+            "get": {
+                "operationId": "registry_participants_list",
+                "description": "Реестр участников.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "event",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "ids",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "missing — без ID, issued — с ID"
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Поиск по ФИО, логину или коду"
+                    },
+                    {
+                        "in": "query",
+                        "name": "review",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "description": "Только отмеченные для проверки"
+                    },
+                    {
+                        "in": "query",
+                        "name": "school",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ParticipantPage"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/participants/{id}/": {
+            "get": {
+                "operationId": "registry_participants_retrieve",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ParticipantDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "registry_participants_partial_update",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedParticipantUpdate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedParticipantUpdate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedParticipantUpdate"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ParticipantDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "registry_participants_destroy",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/results/": {
+            "get": {
+                "operationId": "registry_results_list",
+                "description": "Результаты по кодам, без ФИО и логинов.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "event",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ResultRow"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/registry/results/xlsx/": {
+            "get": {
+                "operationId": "registry_results_xlsx_retrieve",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "event",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "registry"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/users/": {
+            "get": {
+                "operationId": "users_retrieve",
+                "description": "Пользователи и справочник ролей.",
+                "tags": [
+                    "admin"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsersPayload"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "users_create",
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserWrite"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserWrite"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserWrite"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/users/{id}/": {
+            "patch": {
+                "operationId": "users_partial_update",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserWrite"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserWrite"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserWrite"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Accept": {
+                "type": "object",
+                "properties": {
+                    "school_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                }
+            },
+            "AddLesson": {
+                "type": "object",
+                "properties": {
+                    "master_class_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "master_class_id"
+                ]
+            },
+            "AuditEntry": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Когда"
+                    },
+                    "username": {
+                        "type": "string",
+                        "title": "Логин",
+                        "maxLength": 150
+                    },
+                    "action": {
+                        "type": "string",
+                        "title": "Действие",
+                        "maxLength": 60
+                    },
+                    "summary": {
+                        "type": "string",
+                        "title": "Что сделано",
+                        "maxLength": 300
+                    },
+                    "object_type": {
+                        "type": "string",
+                        "title": "Объект",
+                        "maxLength": 60
+                    },
+                    "object_id": {
+                        "type": "string",
+                        "title": "Id объекта",
+                        "maxLength": 64
+                    },
+                    "data": {
+                        "title": "Подробности"
+                    },
+                    "ip": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "pdn": {
+                        "type": "boolean",
+                        "title": "С персональными данными"
+                    }
+                },
+                "required": [
+                    "action",
+                    "created_at",
+                    "id",
+                    "summary"
+                ]
+            },
+            "AuditPage": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditEntry"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "CatalogInline": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormField"
+                        }
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    }
+                },
+                "required": [
+                    "fields",
+                    "rows",
+                    "title"
+                ]
+            },
+            "CatalogItem": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Название справочника."
+                    },
+                    "id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "label": {
+                        "type": "string",
+                        "description": "Как запись называется в интерфейсе; пусто для новой."
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormField"
+                        }
+                    },
+                    "values": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "inline": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CatalogInline"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Окна аудитории или классы школы; null — у новой записи."
+                    }
+                },
+                "required": [
+                    "fields",
+                    "id",
+                    "inline",
+                    "kind",
+                    "label",
+                    "title",
+                    "values"
+                ]
+            },
+            "CatalogList": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "headers": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CatalogRow"
+                        }
+                    }
+                },
+                "required": [
+                    "headers",
+                    "kind",
+                    "rows",
+                    "title"
+                ]
+            },
+            "CatalogRow": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "cells": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "cells",
+                    "id"
+                ]
+            },
+            "CatalogSave": {
+                "type": "object",
+                "properties": {
+                    "values": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "inline": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    }
+                },
+                "required": [
+                    "values"
+                ]
+            },
+            "CatalogSaved": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "label"
+                ]
+            },
+            "CatalogSection": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "count",
+                    "kind",
+                    "title"
+                ]
+            },
+            "CertsSource": {
+                "type": "object",
+                "properties": {
+                    "event": {
+                        "$ref": "#/components/schemas/EventRef"
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "description": "Таблица в формате модуля дипломов: заголовок + строки."
+                    },
+                    "participant_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "id участника для каждой строки данных."
+                    }
+                },
+                "required": [
+                    "event",
+                    "participant_ids",
+                    "rows"
+                ]
+            },
+            "CheckResult": {
+                "type": "object",
+                "description": "Результат ручной правки: ok=false и warnings — можно повторить с force=true.",
+                "properties": {
+                    "ok": {
+                        "type": "boolean"
+                    },
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "lesson": {
+                        "$ref": "#/components/schemas/Lesson"
+                    }
+                },
+                "required": [
+                    "errors",
+                    "ok",
+                    "warnings"
+                ]
+            },
+            "Choice": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "label",
+                    "value"
+                ]
+            },
+            "Detail": {
+                "type": "object",
+                "properties": {
+                    "detail": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "detail"
+                ]
+            },
+            "DistributionReport": {
+                "type": "object",
+                "properties": {
+                    "assigned": {
+                        "type": "integer"
+                    },
+                    "conflicts": {
+                        "type": "integer"
+                    },
+                    "repeats": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "assigned",
+                    "conflicts",
+                    "repeats"
+                ]
+            },
+            "Document": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "number": {
+                        "type": "string",
+                        "title": "Номер",
+                        "maxLength": 32
+                    },
+                    "participant": {
+                        "type": "integer",
+                        "title": "Участник"
+                    },
+                    "participant_name": {
+                        "type": "string"
+                    },
+                    "school": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "kind": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DocumentKindEnum"
+                            }
+                        ],
+                        "title": "Вид"
+                    },
+                    "kind_label": {
+                        "type": "string"
+                    },
+                    "template": {
+                        "type": "string",
+                        "title": "Шаблон",
+                        "maxLength": 40
+                    },
+                    "award": {
+                        "type": "string",
+                        "title": "Награда",
+                        "maxLength": 100
+                    },
+                    "issued_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Выдан"
+                    },
+                    "issued_by": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "event",
+                    "id",
+                    "issued_at",
+                    "issued_by",
+                    "kind",
+                    "kind_label",
+                    "participant",
+                    "participant_name",
+                    "school"
+                ]
+            },
+            "DocumentIssue": {
+                "type": "object",
+                "properties": {
+                    "event_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DocumentItem"
+                        }
+                    }
+                },
+                "required": [
+                    "items"
+                ]
+            },
+            "DocumentItem": {
+                "type": "object",
+                "properties": {
+                    "participant_id": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/DocumentKindEnum"
+                    },
+                    "template": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 40
+                    },
+                    "award": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "kind",
+                    "participant_id"
+                ]
+            },
+            "DocumentKindEnum": {
+                "enum": [
+                    "winner",
+                    "prizer",
+                    "part"
+                ],
+                "type": "string",
+                "description": "* `winner` - диплом победителя\n* `prizer` - диплом призёра\n* `part` - сертификат участника"
+            },
+            "DocumentPage": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Document"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "EventRef": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "date",
+                    "id",
+                    "title"
+                ]
+            },
+            "EventSummary": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "participants": {
+                        "type": "integer"
+                    },
+                    "with_ids": {
+                        "type": "integer"
+                    },
+                    "documents": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "date",
+                    "documents",
+                    "id",
+                    "participants",
+                    "title",
+                    "with_ids"
+                ]
+            },
+            "FieldErrors": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "non_field": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "fields",
+                    "non_field"
+                ]
+            },
+            "FormEvent": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "time_from": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "time_to": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "master_class_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "date",
+                    "id",
+                    "master_class_ids",
+                    "time_from",
+                    "time_to",
+                    "title"
+                ]
+            },
+            "FormField": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/TypeEnum"
+                    },
+                    "required": {
+                        "type": "boolean"
+                    },
+                    "help": {
+                        "type": "string"
+                    },
+                    "choices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "empty_label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "choices",
+                    "empty_label",
+                    "help",
+                    "label",
+                    "name",
+                    "required",
+                    "type"
+                ]
+            },
+            "FormMasterClass": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "duration_min": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "duration_min",
+                    "id",
+                    "title"
+                ]
+            },
+            "FormSchool": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "classes",
+                    "id",
+                    "name"
+                ]
+            },
+            "Grid": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "prev": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "next": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "window_dates": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    "grid_step_min": {
+                        "type": "integer"
+                    },
+                    "rooms": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GridRoom"
+                        }
+                    },
+                    "lessons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Lesson"
+                        }
+                    },
+                    "unplaced": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Lesson"
+                        }
+                    },
+                    "teachers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeacherOption"
+                        }
+                    }
+                },
+                "required": [
+                    "date",
+                    "grid_step_min",
+                    "lessons",
+                    "next",
+                    "prev",
+                    "rooms",
+                    "teachers",
+                    "unplaced",
+                    "window_dates"
+                ]
+            },
+            "GridRoom": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "capacity": {
+                        "type": "integer"
+                    },
+                    "pc": {
+                        "type": "integer"
+                    },
+                    "windows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GridWindow"
+                        }
+                    }
+                },
+                "required": [
+                    "capacity",
+                    "id",
+                    "label",
+                    "pc",
+                    "site",
+                    "windows"
+                ]
+            },
+            "GridWindow": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "time_from": {
+                        "type": "string"
+                    },
+                    "time_to": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "time_from",
+                    "time_to"
+                ]
+            },
+            "Health": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "ImportApplied": {
+                "type": "object",
+                "properties": {
+                    "created": {
+                        "type": "integer"
+                    },
+                    "updated": {
+                        "type": "integer"
+                    },
+                    "review": {
+                        "type": "integer"
+                    },
+                    "participations": {
+                        "type": "integer"
+                    },
+                    "skipped": {
+                        "type": "integer"
+                    },
+                    "schools_created": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "created",
+                    "participations",
+                    "review",
+                    "schools_created",
+                    "skipped",
+                    "updated"
+                ]
+            },
+            "ImportBatch": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "file_name": {
+                        "type": "string",
+                        "title": "Файл",
+                        "maxLength": 255
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Загружен"
+                    },
+                    "created_by": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ImportBatchStatusEnum"
+                            }
+                        ],
+                        "title": "Статус"
+                    },
+                    "event": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "stats": {
+                        "title": "Итог"
+                    },
+                    "applied_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "title": "Применён"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "created_by",
+                    "event",
+                    "file_name",
+                    "id"
+                ]
+            },
+            "ImportBatchStatusEnum": {
+                "enum": [
+                    "preview",
+                    "applied",
+                    "cancelled"
+                ],
+                "type": "string",
+                "description": "* `preview` - предпросмотр\n* `applied` - применён\n* `cancelled` - отменён"
+            },
+            "ImportPreview": {
+                "type": "object",
+                "properties": {
+                    "batch": {
+                        "$ref": "#/components/schemas/ImportBatch"
+                    },
+                    "columns": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "stats": {
+                        "$ref": "#/components/schemas/ImportStats"
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ImportRow"
+                        }
+                    }
+                },
+                "required": [
+                    "batch",
+                    "columns",
+                    "rows",
+                    "stats"
+                ]
+            },
+            "ImportRow": {
+                "type": "object",
+                "properties": {
+                    "row": {
+                        "type": "integer"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "middle_name": {
+                        "type": "string"
+                    },
+                    "school": {
+                        "type": "string"
+                    },
+                    "school_class": {
+                        "type": "string"
+                    },
+                    "school_class_raw": {
+                        "type": "string"
+                    },
+                    "birth_date": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "team": {
+                        "type": "string"
+                    },
+                    "theme": {
+                        "type": "string"
+                    },
+                    "award": {
+                        "type": "string"
+                    },
+                    "score": {
+                        "type": "string"
+                    },
+                    "mentor": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ImportRowStatusEnum"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "participant_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "school_new": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "award",
+                    "birth_date",
+                    "first_name",
+                    "last_name",
+                    "mentor",
+                    "message",
+                    "middle_name",
+                    "participant_id",
+                    "row",
+                    "school",
+                    "school_class",
+                    "school_class_raw",
+                    "school_new",
+                    "score",
+                    "status",
+                    "team",
+                    "theme"
+                ]
+            },
+            "ImportRowStatusEnum": {
+                "enum": [
+                    "new",
+                    "existing",
+                    "review",
+                    "duplicate",
+                    "error"
+                ],
+                "type": "string",
+                "description": "* `new` - new\n* `existing` - existing\n* `review` - review\n* `duplicate` - duplicate\n* `error` - error"
+            },
+            "ImportStats": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "new": {
+                        "type": "integer"
+                    },
+                    "existing": {
+                        "type": "integer"
+                    },
+                    "review": {
+                        "type": "integer"
+                    },
+                    "duplicate": {
+                        "type": "integer"
+                    },
+                    "error": {
+                        "type": "integer"
+                    },
+                    "new_schools": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "duplicate",
+                    "error",
+                    "existing",
+                    "new",
+                    "new_schools",
+                    "review",
+                    "total"
+                ]
+            },
+            "ImportUpload": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "event_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "file"
+                ]
+            },
+            "Issue": {
+                "type": "object",
+                "properties": {
+                    "participant_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "event_id": {
+                        "type": "integer"
+                    },
+                    "all_missing": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Выдать всем, у кого ещё нет ID."
+                    }
+                }
+            },
+            "IssueResult": {
+                "type": "object",
+                "properties": {
+                    "issued": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "issued",
+                    "total"
+                ]
+            },
+            "IssuedNumber": {
+                "type": "object",
+                "properties": {
+                    "participant_id": {
+                        "type": "integer"
+                    },
+                    "number": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "number",
+                    "participant_id"
+                ]
+            },
+            "Lesson": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "duration": {
+                        "type": "integer"
+                    },
+                    "school": {
+                        "type": "string"
+                    },
+                    "classes": {
+                        "type": "string"
+                    },
+                    "participants": {
+                        "type": "integer"
+                    },
+                    "request_id": {
+                        "type": "integer"
+                    },
+                    "teacher_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "teacher": {
+                        "type": "string"
+                    },
+                    "room_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "room": {
+                        "type": "string"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "start": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "end": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "date": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/LessonStatusEnum"
+                    },
+                    "status_display": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "is_manual": {
+                        "type": "boolean"
+                    },
+                    "needs_pc": {
+                        "type": "boolean"
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "allow_repeat": {
+                        "type": "boolean",
+                        "description": "Повтор мастер-класса для этой школы разрешён вручную."
+                    }
+                },
+                "required": [
+                    "allow_repeat",
+                    "classes",
+                    "date",
+                    "days",
+                    "duration",
+                    "end",
+                    "id",
+                    "is_manual",
+                    "needs_pc",
+                    "participants",
+                    "reason",
+                    "request_id",
+                    "room",
+                    "room_id",
+                    "school",
+                    "site",
+                    "start",
+                    "status",
+                    "status_display",
+                    "teacher",
+                    "teacher_id",
+                    "title"
+                ]
+            },
+            "LessonStatusEnum": {
+                "enum": [
+                    "pending",
+                    "assigned",
+                    "conflict",
+                    "repeat"
+                ],
+                "type": "string",
+                "description": "* `pending` - pending\n* `assigned` - assigned\n* `conflict` - conflict\n* `repeat` - repeat"
+            },
+            "Login": {
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 128
+                    }
+                },
+                "required": [
+                    "password",
+                    "username"
+                ]
+            },
+            "LoginError": {
+                "type": "object",
+                "properties": {
+                    "detail": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "detail"
+                ]
+            },
+            "Lookup": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string",
+                        "description": "Обезличенный код ES-XXXXX или логин.",
+                        "maxLength": 64
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Зачем нужен ФИО — пишется в журнал.",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "reason",
+                    "value"
+                ]
+            },
+            "LookupResult": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "full_name": {
+                        "type": "string"
+                    },
+                    "school": {
+                        "type": "string"
+                    },
+                    "school_class": {
+                        "type": "string"
+                    },
+                    "birth_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "birth_date",
+                    "code",
+                    "full_name",
+                    "id",
+                    "login",
+                    "school",
+                    "school_class"
+                ]
+            },
+            "Me": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "full_name",
+                    "id",
+                    "roles",
+                    "username"
+                ]
+            },
+            "Message": {
+                "type": "object",
+                "properties": {
+                    "detail": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "detail"
+                ]
+            },
+            "Overview": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Ближайший день с занятиями или окнами, начиная с сегодня."
+                    },
+                    "new_requests": {
+                        "type": "integer"
+                    },
+                    "problems": {
+                        "type": "integer"
+                    },
+                    "lessons_on_date": {
+                        "type": "integer"
+                    },
+                    "rooms_on_date": {
+                        "type": "integer"
+                    },
+                    "unplaced": {
+                        "type": "integer"
+                    },
+                    "attention": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Lesson"
+                        }
+                    },
+                    "upcoming": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Lesson"
+                        }
+                    }
+                },
+                "required": [
+                    "attention",
+                    "date",
+                    "lessons_on_date",
+                    "new_requests",
+                    "problems",
+                    "rooms_on_date",
+                    "unplaced",
+                    "upcoming"
+                ]
+            },
+            "Participant": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "title": "Фамилия",
+                        "maxLength": 100
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "title": "Имя",
+                        "maxLength": 100
+                    },
+                    "middle_name": {
+                        "type": "string",
+                        "title": "Отчество",
+                        "maxLength": 100
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "school": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "readOnly": true
+                    },
+                    "school_class": {
+                        "type": "string",
+                        "title": "Класс",
+                        "maxLength": 10
+                    },
+                    "birth_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "title": "Дата рождения"
+                    },
+                    "login": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Логин",
+                        "maxLength": 64
+                    },
+                    "code": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Обезличенный код",
+                        "maxLength": 16
+                    },
+                    "ids_issued_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "title": "ID выданы"
+                    },
+                    "needs_review": {
+                        "type": "boolean",
+                        "title": "Нужна проверка"
+                    },
+                    "review_note": {
+                        "type": "string",
+                        "title": "Что проверить",
+                        "maxLength": 255
+                    },
+                    "events": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "default": 0
+                    },
+                    "documents": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "default": 0
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Создан"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "documents",
+                    "events",
+                    "first_name",
+                    "full_name",
+                    "id",
+                    "last_name",
+                    "school"
+                ]
+            },
+            "ParticipantDetail": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "title": "Фамилия",
+                        "maxLength": 100
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "title": "Имя",
+                        "maxLength": 100
+                    },
+                    "middle_name": {
+                        "type": "string",
+                        "title": "Отчество",
+                        "maxLength": 100
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "school": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "readOnly": true
+                    },
+                    "school_class": {
+                        "type": "string",
+                        "title": "Класс",
+                        "maxLength": 10
+                    },
+                    "birth_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "title": "Дата рождения"
+                    },
+                    "login": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Логин",
+                        "maxLength": 64
+                    },
+                    "code": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Обезличенный код",
+                        "maxLength": 16
+                    },
+                    "ids_issued_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "title": "ID выданы"
+                    },
+                    "needs_review": {
+                        "type": "boolean",
+                        "title": "Нужна проверка"
+                    },
+                    "review_note": {
+                        "type": "string",
+                        "title": "Что проверить",
+                        "maxLength": 255
+                    },
+                    "events": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "default": 0
+                    },
+                    "documents": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "default": 0
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Создан"
+                    },
+                    "participations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Participation"
+                        },
+                        "readOnly": true
+                    },
+                    "issued_documents": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Document"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "documents",
+                    "events",
+                    "first_name",
+                    "full_name",
+                    "id",
+                    "issued_documents",
+                    "last_name",
+                    "participations",
+                    "school"
+                ]
+            },
+            "ParticipantPage": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Participant"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "Participation": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "event": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "readOnly": true
+                    },
+                    "team": {
+                        "type": "string",
+                        "title": "Команда",
+                        "maxLength": 255
+                    },
+                    "theme": {
+                        "type": "string",
+                        "title": "Тематика",
+                        "maxLength": 255
+                    },
+                    "award": {
+                        "type": "string",
+                        "title": "Награда",
+                        "maxLength": 100
+                    },
+                    "score": {
+                        "type": "string",
+                        "title": "Баллы",
+                        "maxLength": 50
+                    },
+                    "mentor": {
+                        "type": "string",
+                        "title": "Наставник",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "event",
+                    "id"
+                ]
+            },
+            "PatchedParticipantUpdate": {
+                "type": "object",
+                "properties": {
+                    "last_name": {
+                        "type": "string",
+                        "title": "Фамилия",
+                        "maxLength": 100
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "title": "Имя",
+                        "maxLength": 100
+                    },
+                    "middle_name": {
+                        "type": "string",
+                        "title": "Отчество",
+                        "maxLength": 100
+                    },
+                    "school_id": {
+                        "type": "integer"
+                    },
+                    "school_class": {
+                        "type": "string",
+                        "title": "Класс",
+                        "maxLength": 10
+                    },
+                    "birth_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "title": "Дата рождения"
+                    },
+                    "needs_review": {
+                        "type": "boolean",
+                        "title": "Нужна проверка",
+                        "description": "false — оператор проверил строку, отметка снимается."
+                    }
+                }
+            },
+            "PatchedRequestUpdate": {
+                "type": "object",
+                "description": "Поля из edit_fields + доступные дни (для заявки без мероприятия).",
+                "properties": {
+                    "values": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestDay"
+                        }
+                    }
+                }
+            },
+            "PatchedUserWrite": {
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "maxLength": 150,
+                        "pattern": "^[\\w.@+-]+$"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "maxLength": 128
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RolesEnum"
+                        }
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "Place": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "room_id": {
+                        "type": "integer"
+                    },
+                    "start": {
+                        "type": "string",
+                        "description": "HH:MM"
+                    },
+                    "teacher_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "force": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                },
+                "required": [
+                    "date",
+                    "room_id",
+                    "start"
+                ]
+            },
+            "Report": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "columns": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "schools": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "teachers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    }
+                },
+                "required": [
+                    "columns",
+                    "kind",
+                    "rows",
+                    "schools",
+                    "teachers",
+                    "title"
+                ]
+            },
+            "RequestCreate": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/RequestCreateKindEnum"
+                    },
+                    "event": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "event_master_classes": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "master_classes": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "school": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "school_name": {
+                        "type": "string"
+                    },
+                    "classes_text": {
+                        "type": "string"
+                    },
+                    "participants": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "contact_name": {
+                        "type": "string"
+                    },
+                    "contact_position": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "comment": {
+                        "type": "string"
+                    },
+                    "consent": {
+                        "type": "boolean"
+                    },
+                    "accept_now": {
+                        "type": "boolean",
+                        "description": "Только для сотрудников."
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestDayInput"
+                        }
+                    }
+                },
+                "required": [
+                    "classes_text",
+                    "contact_name",
+                    "contact_position",
+                    "kind",
+                    "participants",
+                    "phone"
+                ]
+            },
+            "RequestCreateKindEnum": {
+                "enum": [
+                    "event",
+                    "master_classes"
+                ],
+                "type": "string",
+                "description": "* `event` - event\n* `master_classes` - master_classes"
+            },
+            "RequestDay": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "time_from": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "time_to": {
+                        "type": "string",
+                        "format": "time"
+                    }
+                },
+                "required": [
+                    "date",
+                    "time_from",
+                    "time_to"
+                ]
+            },
+            "RequestDayInput": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "time_from": {
+                        "type": "string"
+                    },
+                    "time_to": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "date",
+                    "time_from",
+                    "time_to"
+                ]
+            },
+            "RequestDetail": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/RequestStatusEnum"
+                    },
+                    "status_display": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "source_display": {
+                        "type": "string"
+                    },
+                    "school": {
+                        "type": "string"
+                    },
+                    "school_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "classes": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "string"
+                    },
+                    "event_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "is_distributed": {
+                        "type": "boolean"
+                    },
+                    "allow_repeat": {
+                        "type": "boolean",
+                        "description": "Повтор разрешён на всю заявку — тогда по занятиям не переключается."
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestDay"
+                        }
+                    },
+                    "lessons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Lesson"
+                        }
+                    },
+                    "edit_fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormField"
+                        }
+                    },
+                    "edit_values": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "accept_school_id": {
+                        "type": "string"
+                    },
+                    "schools": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    },
+                    "addable_master_classes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    }
+                },
+                "required": [
+                    "accept_school_id",
+                    "addable_master_classes",
+                    "allow_repeat",
+                    "classes",
+                    "created_at",
+                    "days",
+                    "edit_fields",
+                    "edit_values",
+                    "event",
+                    "event_id",
+                    "id",
+                    "is_distributed",
+                    "lessons",
+                    "school",
+                    "school_id",
+                    "schools",
+                    "source",
+                    "source_display",
+                    "status",
+                    "status_display"
+                ]
+            },
+            "RequestFormOptions": {
+                "type": "object",
+                "properties": {
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormEvent"
+                        }
+                    },
+                    "master_classes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormMasterClass"
+                        }
+                    },
+                    "schools": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormSchool"
+                        }
+                    },
+                    "sites": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    }
+                },
+                "required": [
+                    "events",
+                    "master_classes",
+                    "schools",
+                    "sites"
+                ]
+            },
+            "RequestList": {
+                "type": "object",
+                "properties": {
+                    "tabs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestTab"
+                        }
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RequestListItem"
+                        }
+                    }
+                },
+                "required": [
+                    "results",
+                    "tabs"
+                ]
+            },
+            "RequestListItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "school": {
+                        "type": "string"
+                    },
+                    "classes": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "string"
+                    },
+                    "participants": {
+                        "type": "integer"
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/RequestStatusEnum"
+                    },
+                    "status_display": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "lessons_total": {
+                        "type": "integer"
+                    },
+                    "lessons_assigned": {
+                        "type": "integer"
+                    },
+                    "lessons_problem": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "classes",
+                    "created_at",
+                    "days",
+                    "event",
+                    "id",
+                    "lessons_assigned",
+                    "lessons_problem",
+                    "lessons_total",
+                    "participants",
+                    "school",
+                    "source",
+                    "status",
+                    "status_display"
+                ]
+            },
+            "RequestStatusEnum": {
+                "enum": [
+                    "new",
+                    "accepted",
+                    "rejected"
+                ],
+                "type": "string",
+                "description": "* `new` - new\n* `accepted` - accepted\n* `rejected` - rejected"
+            },
+            "RequestSummary": {
+                "type": "object",
+                "description": "Что видит школа после отправки — без внутренних данных.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "event": {
+                        "type": "string"
+                    },
+                    "school": {
+                        "type": "string"
+                    },
+                    "classes": {
+                        "type": "string"
+                    },
+                    "participants": {
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "master_classes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "email": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "classes",
+                    "days",
+                    "email",
+                    "event",
+                    "id",
+                    "master_classes",
+                    "participants",
+                    "school",
+                    "site"
+                ]
+            },
+            "RequestTab": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "count",
+                    "key",
+                    "label"
+                ]
+            },
+            "ResultRow": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "school": {
+                        "type": "string"
+                    },
+                    "school_class": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "string"
+                    },
+                    "event_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "team": {
+                        "type": "string"
+                    },
+                    "theme": {
+                        "type": "string"
+                    },
+                    "award": {
+                        "type": "string"
+                    },
+                    "score": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "award",
+                    "code",
+                    "event",
+                    "event_date",
+                    "school",
+                    "school_class",
+                    "score",
+                    "team",
+                    "theme"
+                ]
+            },
+            "Role": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "title"
+                ]
+            },
+            "RolesEnum": {
+                "enum": [
+                    "admin",
+                    "operator",
+                    "pdn_officer",
+                    "viewer"
+                ],
+                "type": "string",
+                "description": "* `admin` - admin\n* `operator` - operator\n* `pdn_officer` - pdn_officer\n* `viewer` - viewer"
+            },
+            "RowErrors": {
+                "type": "object",
+                "properties": {
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "non_form": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "non_form",
+                    "rows"
+                ]
+            },
+            "Settings": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormField"
+                        }
+                    },
+                    "values": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    }
+                },
+                "required": [
+                    "fields",
+                    "values"
+                ]
+            },
+            "SettingsUpdate": {
+                "type": "object",
+                "properties": {
+                    "values": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    }
+                },
+                "required": [
+                    "values"
+                ]
+            },
+            "TeacherChange": {
+                "type": "object",
+                "properties": {
+                    "teacher_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "teacher_id"
+                ]
+            },
+            "TeacherOption": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "TypeEnum": {
+                "enum": [
+                    "text",
+                    "textarea",
+                    "email",
+                    "number",
+                    "date",
+                    "time",
+                    "checkbox",
+                    "select",
+                    "multiselect"
+                ],
+                "type": "string",
+                "description": "* `text` - text\n* `textarea` - textarea\n* `email` - email\n* `number` - number\n* `date` - date\n* `time` - time\n* `checkbox` - checkbox\n* `select` - select\n* `multiselect` - multiselect"
+            },
+            "User": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "full_name": {
+                        "type": "string"
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RolesEnum"
+                        }
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "is_superuser": {
+                        "type": "boolean"
+                    },
+                    "last_login": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "first_name",
+                    "full_name",
+                    "id",
+                    "is_active",
+                    "is_superuser",
+                    "last_login",
+                    "last_name",
+                    "roles",
+                    "username"
+                ]
+            },
+            "UserWrite": {
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "maxLength": 150,
+                        "pattern": "^[\\w.@+-]+$"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "maxLength": 128
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RolesEnum"
+                        }
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "UsersPayload": {
+                "type": "object",
+                "properties": {
+                    "users": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/User"
+                        }
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Role"
+                        }
+                    }
+                },
+                "required": [
+                    "roles",
+                    "users"
+                ]
+            },
+            "ValidationError": {
+                "type": "object",
+                "description": "Ответ 400 для форм: ошибки полей, ошибки формы и (если есть) строк вложенной таблицы.",
+                "properties": {
+                    "detail": {
+                        "type": "string"
+                    },
+                    "form": {
+                        "$ref": "#/components/schemas/FieldErrors"
+                    },
+                    "inline": {
+                        "$ref": "#/components/schemas/RowErrors"
+                    }
+                },
+                "required": [
+                    "detail",
+                    "form"
+                ]
+            },
+            "Window": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "room_id": {
+                        "type": "integer"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "time_from": {
+                        "type": "string",
+                        "description": "HH:MM"
+                    },
+                    "time_to": {
+                        "type": "string",
+                        "description": "HH:MM"
+                    },
+                    "delete": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                }
+            },
+            "WindowResult": {
+                "type": "object",
+                "properties": {
+                    "released": {
+                        "type": "integer",
+                        "description": "Сколько занятий перестали помещаться и получили «конфликт»."
+                    }
+                },
+                "required": [
+                    "released"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "cookieAuth": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "sessionid"
+            }
+        }
+    }
+}

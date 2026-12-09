@@ -1,0 +1,9 @@
+{
+  "schemaFile": "./openapi.json",
+  "apiFile": "./src/api/base.ts",
+  "apiImport": "baseApi",
+  "outputFile": "./src/api/generated.ts",
+  "exportName": "api",
+  "hooks": true,
+  "tag": true
+}

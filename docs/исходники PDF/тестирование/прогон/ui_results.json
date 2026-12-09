@@ -1,0 +1,16 @@
+{
+ "menu_viewer": null,
+ "menu_pdn": null,
+ "menu_operator": null,
+ "menu_admin": null,
+ "viewer_requests_text": "Toggle Sidebar\nЗаявки\nПереход и поиск\nCtrl K\n\nНедостаточно прав\n\nЭтот раздел доступен другим ролям. Если он нужен вам для работы — обратитесь к администратору платформы.",
+ "docs_before": 8,
+ "selected_text": null,
+ "clicked": true,
+ "pdf": "C:\\Users\\daswe\\AppData\\Local\\Temp\\claude\\s\\795394941691\\scratchpad\\qa\\ui\\downloads\\Дипломы и сертификаты (11 шт).pdf",
+ "docs_after": 19,
+ "toast": "В реестр записано 11 документов: ИШ-2026-000009 … ИШ-2026-000019 | PDF готов: 11 листов.",
+ "console_errors": [
+  "js: (() => { const m=document.body.innerText.match(/Выбрано[^\n]*/); return m && m[0] -> SyntaxError: Invalid regular expression: missing /"
+ ]
+}

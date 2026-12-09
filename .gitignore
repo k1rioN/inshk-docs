@@ -1,0 +1,11 @@
+.env
+*.local
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.unslop-anything/visits/
+
+# Резервные копии БД со стенда
+backups/

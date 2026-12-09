@@ -1,0 +1,310 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Токены синхронизированы с Figma «Инженерная школа» (коллекции Color / Spacing / Motion / Typography).
+ * Имя переменной Figma → CSS указано в codeSyntax каждой переменной; при правке меняйте обе стороны.
+ *
+ * Шрифт: в макете Gilroy (фирменный шрифт Политеха). Лицензия Gilroy — только desktop,
+ * поэтому в вебе он берётся лишь если установлен у пользователя локально, иначе — Manrope
+ * (близкий геометрический гротеск с кириллицей, OFL). Для самохостинга Gilroy нужна web-лицензия.
+ */
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Gilroy', 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-brand: var(--brand);
+    --color-brand-subtle: var(--brand-subtle);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-link: var(--link);
+    --color-blue: var(--blue);
+    --color-purple: var(--purple);
+    --color-overlay: var(--overlay);
+    --color-status-pending: var(--status-pending);
+    --color-status-pending-bg: var(--status-pending-bg);
+    --color-status-assigned: var(--status-assigned);
+    --color-status-assigned-bg: var(--status-assigned-bg);
+    --color-status-conflict: var(--status-conflict);
+    --color-status-conflict-bg: var(--status-conflict-bg);
+    --color-status-repeat: var(--status-repeat);
+    --color-status-repeat-bg: var(--status-repeat-bg);
+    --ease-enter: var(--motion-ease-enter);
+    --ease-exit: var(--motion-ease-exit);
+    /*
+     * Радиусы. Имена Tailwind/shadcn сдвинуты на ступень относительно Figma:
+     * rounded-lg (кнопки, поля) = Figma radius/md 8px, rounded-xl (карточки) = radius/lg 12px.
+     */
+    --radius-sm: 4px;   /* Figma radius/sm */
+    --radius-md: 6px;
+    --radius-lg: 8px;   /* Figma radius/md */
+    --radius-xl: 12px;  /* Figma radius/lg */
+    --radius-2xl: 16px;
+    --radius-3xl: 20px; /* Figma radius/xl */
+    --radius-4xl: 999px; /* Figma radius/full — бейджи-пилюли */
+}
+
+:root {
+    /* Бренд Политеха — красный используем точечно: главное действие, активный пункт, фокус, знак. */
+    --brand: #ec2550;               /* color/bg/brand */
+    --brand-subtle: #fdebef;        /* color/bg/brand-subtle — выбранная строка, активная опция */
+    --brand-foreground: #cf1a42;    /* color/text/brand */
+    --blue: #2c5bba;                /* color/bg/accent-blue */
+    --purple: #9164c9;              /* color/bg/accent-purple */
+    --link: #2c5bba;                /* color/text/link */
+    --overlay: rgb(0 0 0 / 0.45);   /* color/bg/overlay */
+
+    --background: #f6f6f7;          /* color/bg/canvas */
+    --foreground: #18181b;          /* color/text/primary */
+    --card: #ffffff;                /* color/bg/surface */
+    --card-foreground: #18181b;
+    --popover: #ffffff;
+    --popover-foreground: #18181b;
+    --primary: #cf1a42;             /* color/bg/action-primary */
+    --primary-hover: #a9123a;       /* color/bg/action-primary-hover */
+    --primary-foreground: #ffffff;  /* color/text/on-action */
+    /* shadcn «secondary» — заливка без рамки; Figma Secondary (белая с рамкой) = variant="outline". */
+    --secondary: #eeeef0;
+    --secondary-foreground: #18181b;
+    --muted: #eeeef0;               /* color/bg/muted */
+    --muted-foreground: #5e5e66;    /* color/text/secondary */
+    --accent: #eeeef0;              /* color/bg/action-secondary-hover */
+    --accent-foreground: #18181b;
+    --destructive: #a9123a;         /* color/text/danger */
+    --border: #e3e3e7;              /* color/border/default */
+    --input: #cdcdd3;               /* color/border/strong */
+    --ring: #ec2550;                /* color/border/focus */
+    --chart-1: #2c5bba;
+    --chart-2: #138a5e;
+    --chart-3: #ec2550;
+    --chart-4: #a86a0c;
+    --chart-5: #9164c9;
+    --radius: 8px;
+
+    /* Тёмный сайдбар — color/bg/inverse. */
+    --sidebar: #111113;                       /* color/bg/inverse */
+    --sidebar-foreground: #a3a3ab;            /* color/text/on-inverse-muted */
+    --sidebar-primary: #ec2550;               /* color/bg/brand — плашка иконки активного пункта */
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #26262a;                /* color/bg/inverse-hover */
+    --sidebar-accent-foreground: #ffffff;     /* color/text/on-inverse */
+    --sidebar-border: #26262a;                /* color/border/inverse */
+    --sidebar-ring: #ec2550;
+
+    /* Статусы расписания и заявок: color/status/<name>/text и /bg. */
+    --status-pending: #a86a0c;
+    --status-pending-bg: #fdf3e2;
+    --status-assigned: #138a5e;
+    --status-assigned-bg: #e8f5ef;
+    --status-conflict: #a9123a;
+    --status-conflict-bg: #fdebef;
+    --status-repeat: #6a43a0;
+    --status-repeat-bg: #f4effa;
+
+    /* Motion — см. src/lib/motion.ts, значения должны совпадать (Figma: collection Motion). */
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-slow: 300ms;
+    --motion-max: 400ms;
+    --motion-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+    --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Тёмная тема — режим Dark коллекции Color в Figma. */
+.dark {
+    --brand-subtle: #26262a;
+    --brand-foreground: #ec2550;
+    --link: #d3def3;
+    --background: #111113;
+    --foreground: #f6f6f7;
+    --card: #18181b;
+    --card-foreground: #f6f6f7;
+    --popover: #18181b;
+    --popover-foreground: #f6f6f7;
+    --primary: #ec2550;
+    --primary-hover: #cf1a42;
+    --primary-foreground: #ffffff;
+    --secondary: #26262a;
+    --secondary-foreground: #f6f6f7;
+    --muted: #26262a;
+    --muted-foreground: #a3a3ab;
+    --accent: #26262a;
+    --accent-foreground: #f6f6f7;
+    --destructive: #fad3dc;
+    --border: #26262a;
+    --input: #3f3f45;
+    --ring: #ec2550;
+    --sidebar: #000000;
+    --sidebar-accent: #26262a;
+    --sidebar-border: #26262a;
+    --status-pending: #fdf3e2;
+    --status-pending-bg: #26262a;
+    --status-assigned: #e8f5ef;
+    --status-assigned-bg: #26262a;
+    --status-conflict: #fad3dc;
+    --status-conflict-bg: #26262a;
+    --status-repeat: #e6dcf4;
+    --status-repeat-bg: #26262a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    /* Место под скроллбар зарезервировано всегда: короткие и длинные страницы не сдвигают вёрстку. */
+    scrollbar-gutter: stable;
+  }
+  /* Radix при открытии диалога добавляет body отступ на ширину скроллбара; с stable-гаттером он лишний. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+  /* Figma Body/M: 14px Medium. */
+  body {
+    @apply bg-background text-foreground text-sm font-medium;
+  }
+  /* Цифры в таблицах и счётчиках не «прыгают». */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Тонкий скроллбар в цветах интерфейса (color/border/strong, hover — color/text/secondary).
+   Chromium/Safari — через ::-webkit-scrollbar; Firefox — стандартные свойства
+   (в Chromium их не ставим: они отключают ::-webkit-стили). */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--input);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--muted-foreground);
+}
+/* Списки внутри модалок (палитра Ctrl K): полоса уже, но всегда видна — сразу понятно, что пункты есть ниже. */
+.scrollbar-slim::-webkit-scrollbar {
+  width: 10px;
+}
+.scrollbar-slim::-webkit-scrollbar-thumb {
+  border-width: 2px;
+  background-color: var(--input);
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Листы дипломов существуют только для печати (features/certs). */
+#cert-print {
+  display: none;
+}
+
+/* Таблицы-карточки на телефоне (до 768px — как выезжающее меню): см. src/lib/stack-tables.ts */
+@media (max-width: 767px) {
+  table.stack {
+    display: block;
+    min-width: 0 !important;
+  }
+  table.stack thead {
+    display: none;
+  }
+  table.stack tbody {
+    display: block;
+  }
+  table.stack tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.875rem 1rem;
+  }
+  table.stack td {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.125rem 0.75rem;
+    width: auto !important;
+    padding: 0 !important;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+  table.stack td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  table.stack td:not([data-label]),
+  table.stack td[data-label=''] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  table.stack td:not([data-label])::before,
+  table.stack td[data-label='']::before {
+    display: none;
+  }
+  table.stack td:empty {
+    display: none;
+  }
+  /* Всё содержимое ячейки — справа от подписи, без растягивания бейджей на всю ширину. */
+  table.stack td > * {
+    justify-self: start;
+    max-width: 100%;
+  }
+  table.stack td[data-label]:not([data-label='']) > * {
+    grid-column: 2;
+  }
+}
